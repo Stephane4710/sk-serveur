@@ -286,6 +286,11 @@ def commande(request, type_produit, produit_id):
         return redirect("accueil")
 
     # =========================
+    # WALLET
+    # =========================
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
+
+    # =========================
     # CHAMPS DYNAMIQUES
     # =========================
     custom_fields = []
@@ -293,7 +298,7 @@ def commande(request, type_produit, produit_id):
     if hasattr(produit, "custom_fields"):
         custom_fields.extend(produit.custom_fields.all())
 
-    if produit.category:
+    if hasattr(produit, "category") and produit.category:
         for field in produit.category.custom_fields.all():
             if field not in custom_fields:
                 custom_fields.append(field)
@@ -303,11 +308,38 @@ def commande(request, type_produit, produit_id):
     # =========================
     if request.method == "POST":
 
+        total_prix = produit.prix
+        custom_text = ""
+
+        # 🔥 MULTIPLICATION SI CHAMP NUMBER
+        for field in custom_fields:
+            value = request.POST.get(f"custom_{field.id}")
+
+            if field.type == "number" and value:
+                try:
+                    quantite = int(value)
+                    total_prix = produit.prix * quantite
+                except ValueError:
+                    messages.error(request, "Valeur numérique invalide.")
+                    return redirect(request.path)
+
+        # 🔴 Vérification solde
+        if wallet.solde < total_prix:
+            messages.error(request, "Solde insuffisant.")
+            return redirect("fonds")
+
+        # 🔥 Débit wallet
+        wallet.solde -= total_prix
+        wallet.save()
+
+        # =========================
+        # CRÉATION COMMANDE
+        # =========================
         commande = Commande.objects.create(
             user=request.user,
             type_commande=type_produit,
             nom_produit=produit.nom,
-            prix=produit.prix,
+            prix=total_prix,
             email=request.POST.get("email", ""),
             username_service=request.POST.get("username_service", ""),
             imei=request.POST.get("imei", ""),
@@ -318,7 +350,6 @@ def commande(request, type_produit, produit_id):
         # =========================
         # SAUVEGARDE CHAMPS CUSTOM
         # =========================
-        custom_text = ""
         for field in custom_fields:
             value = request.POST.get(f"custom_{field.id}")
             if value:
@@ -330,7 +361,7 @@ def commande(request, type_produit, produit_id):
                 custom_text += f"{field.nom} : {value}\n"
 
         # =========================
-        # EMAIL ADMIN (ICI ✅)
+        # EMAIL ADMIN
         # =========================
         send_mail(
             subject="🛒 Nouvelle commande - SK Serveur",
@@ -339,21 +370,21 @@ def commande(request, type_produit, produit_id):
                 f"Email compte : {request.user.email}\n\n"
                 f"Produit : {commande.nom_produit}\n"
                 f"Type : {type_produit}\n"
-                f"Prix : {commande.prix} FCFA\n\n"
-                f"--- INFOS COMMANDE ---\n"
+                f"Prix total : {total_prix} FCFA\n\n"
                 f"Email service : {commande.email}\n"
                 f"Username : {commande.username_service}\n"
                 f"IMEI : {commande.imei}\n"
                 f"Photo : {commande.photo_lien}\n\n"
                 f"--- CHAMPS PERSONNALISÉS ---\n"
-                f"{custom_text}"
+                f"{custom_text if custom_text else 'Aucun'}"
             ),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[settings.ADMIN_EMAIL],
             fail_silently=False,
         )
 
-        messages.success(request, "Commande envoyée avec succès")
+        messages.success(request, f"Commande envoyée. Total débité : {total_prix} FCFA")
+
         return redirect("accueil")
 
     # =========================
@@ -363,93 +394,3 @@ def commande(request, type_produit, produit_id):
         "produit": produit,
         "custom_fields": custom_fields
     })
-
-    # =========================
-    # CHAMPS DYNAMIQUES
-    # =========================
-    custom_fields = getattr(produit, "custom_fields", []).all() if hasattr(produit, "custom_fields") else []
-
-    # =========================
-    # POST
-    # =========================
-    if request.method == "POST":
-
-        email = request.POST.get("email")
-        username_service = request.POST.get("username_service")
-        imei = request.POST.get("imei")
-        photo_lien = request.POST.get("photo_lien")
-
-        # validation dynamique
-        if produit.need_email and not email:
-            messages.error(request, "Email obligatoire.")
-            return redirect(request.path)
-
-        if produit.need_username and not username_service:
-            messages.error(request, "Nom d'utilisateur obligatoire.")
-            return redirect(request.path)
-
-        if produit.need_imei and not imei:
-            messages.error(request, "IMEI obligatoire.")
-            return redirect(request.path)
-
-        if produit.need_photo and not photo_lien:
-            messages.error(request, "Photo obligatoire.")
-            return redirect(request.path)
-
-        if wallet.solde < produit.prix:
-            messages.error(request, "Solde insuffisant.")
-            return redirect("fonds")
-
-        wallet.solde -= produit.prix
-        wallet.save()
-
-        # ✅ CRÉATION COMMANDE (STOCKÉE)
-        commande = Commande.objects.create(
-            user=request.user,
-            type_commande=type_produit,
-            nom_produit=produit.nom,
-            prix=produit.prix,
-            email=email or "",
-            username_service=username_service or "",
-            imei=imei,
-            photo_lien=photo_lien,
-            statut="attente"
-        )
-
-        # =========================
-        # VALEURS DES CHAMPS CUSTOM
-        # =========================
-        for field in custom_fields:
-            value = request.POST.get(f"custom_{field.id}")
-            if value:
-                CommandeFieldValue.objects.create(
-                    commande=commande,
-                    field=field,
-                    value=value
-                )
-
-        send_mail(
-            subject="🛒 Nouvelle commande reçue",
-            message=(
-                f"Utilisateur : {request.user.username}\n"
-                f"Produit : {produit.nom}\n"
-                f"Prix : {produit.prix} FCFA\n"
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[settings.ADMIN_EMAIL],
-            fail_silently=False,
-        )
-
-        messages.success(request, "Commande envoyée (en attente de validation).")
-        return redirect("accueil")
-
-    # =========================
-    # GET
-    # =========================
-    return render(request, "affirche/commande.html", {
-        "produit": produit,
-        "type": type_produit,
-        "custom_fields": custom_fields,
-    })
-
-

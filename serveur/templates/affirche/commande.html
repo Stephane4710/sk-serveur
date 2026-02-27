@@ -76,6 +76,13 @@ button:hover{
 
 <div class="container">
     <h2>🛒 Commander</h2>
+    {% if messages %}
+    {% for message in messages %}
+        <div style="background:#1e293b;padding:10px;border-radius:8px;margin-bottom:15px;text-align:center;color:#4e8cff;">
+            {{ message }}
+        </div>
+    {% endfor %}
+    {% endif %}
 
     <div class="info">
         <strong>{{ produit.nom }}</strong><br>
