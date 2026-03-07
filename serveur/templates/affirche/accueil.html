@@ -464,6 +464,103 @@ setTimeout(() => {
 
 
 
+<!-- WhatsApp Support Widget -->
+
+<div class="whatsapp-container">
+
+<a href="https://whatsapp.com/channel/0029VbCajzJ2975H8XSp580p" target="_blank" class="whatsapp-channel">
+📢
+</a>
+
+<a href="https://wa.me/22548563034?text=Bonjour%20je%20viens%20du%20site%20SK%20Serveur" target="_blank" class="whatsapp-chat">
+
+<span class="whatsapp-text">Besoin d'aide ?</span>
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg">
+
+</a>
+
+</div>
+
+<style>
+
+.whatsapp-container{
+position:fixed;
+bottom:25px;
+right:25px;
+display:flex;
+flex-direction:column;
+gap:12px;
+z-index:9999;
+}
+
+/* bouton chaîne */
+
+.whatsapp-channel{
+width:55px;
+height:55px;
+background:#128C7E;
+color:white;
+font-size:24px;
+border-radius:50%;
+display:flex;
+justify-content:center;
+align-items:center;
+text-decoration:none;
+box-shadow:0 6px 20px rgba(0,0,0,0.4);
+transition:0.3s;
+}
+
+.whatsapp-channel:hover{
+transform:scale(1.1);
+}
+
+/* bouton chat */
+
+.whatsapp-chat{
+display:flex;
+align-items:center;
+gap:10px;
+background:#25D366;
+padding:10px 15px;
+border-radius:40px;
+text-decoration:none;
+box-shadow:0 6px 20px rgba(0,0,0,0.4);
+animation:pulse 2s infinite;
+}
+
+.whatsapp-chat img{
+width:28px;
+}
+
+.whatsapp-text{
+color:white;
+font-size:14px;
+font-weight:bold;
+}
+
+/* animation */
+
+@keyframes pulse{
+
+0%{
+box-shadow:0 0 0 0 rgba(37,211,102,0.7);
+}
+
+70%{
+box-shadow:0 0 0 15px rgba(37,211,102,0);
+}
+
+100%{
+box-shadow:0 0 0 0 rgba(37,211,102,0);
+}
+
+}
+
+</style>
+
+
+
 </body>
 
 </html>
