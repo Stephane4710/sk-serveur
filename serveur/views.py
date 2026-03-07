@@ -22,8 +22,12 @@ from .models import (
     PaymentConfig,
     CommandeFieldValue,
     Service,
+    OTP,
 )
 
+def generate_otp():
+    import random
+    return str(random.randint(100000, 999999))
 # =====================================================
 # PAGE D’ACCUEIL PUBLIQUE (AVANT CONNEXION)
 # =====================================================
@@ -213,40 +217,96 @@ def ajouter_fonds(request):
 # =====================================================
 # AUTHENTIFICATION
 # =====================================================
+from django.utils import timezone
+from datetime import timedelta
+
+from django.utils import timezone
+from datetime import timedelta
+
 def login_view(request):
+
     if request.method == "POST":
-        user = authenticate(
-            request,
-            username=request.POST.get("username"),
-            password=request.POST.get("password")
-        )
+
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+
+        user = authenticate(request, username=username, password=password)
+
         if user:
-            login(request, user)
-            return redirect("accueil")
+
+            # supprimer anciens OTP
+            OTP.objects.filter(user=user).delete()
+
+            code = generate_otp()
+
+            OTP.objects.create(
+                user=user,
+                code=code
+            )
+
+            send_mail(
+                "OTP connexion SK Serveur",
+                f"Votre code OTP est : {code}",
+                settings.DEFAULT_FROM_EMAIL,
+                [user.email],
+                fail_silently=False
+            )
+
+            request.session["otp_login_user"] = user.id
+
+            messages.success(request, "Code OTP envoyé par email")
+
+            return redirect("verify_login_otp")
 
         messages.error(request, "Identifiants incorrects")
 
     return render(request, "affirche/login.html")
 
-
 def register_view(request):
+
     if request.method == "POST":
-        if request.POST["password1"] != request.POST["password2"]:
+
+        username = request.POST["username"]
+        email = request.POST["email"]
+        password1 = request.POST["password1"]
+        password2 = request.POST["password2"]
+
+        if password1 != password2:
             messages.error(request, "Les mots de passe ne correspondent pas.")
             return redirect("register")
 
-        if User.objects.filter(username=request.POST["username"]).exists():
+        if User.objects.filter(username=username).exists():
             messages.error(request, "Nom d’utilisateur déjà utilisé.")
             return redirect("register")
 
-        User.objects.create_user(
-            username=request.POST["username"],
-            email=request.POST["email"],
-            password=request.POST["password1"]
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password1,
+            is_active=False
         )
 
-        messages.success(request, "Compte créé avec succès.")
-        return redirect("login")
+        # supprimer anciens OTP
+        OTP.objects.filter(user=user).delete()
+
+        code = generate_otp()
+
+        OTP.objects.create(
+            user=user,
+            code=code
+        )
+
+        send_mail(
+            "Code OTP SK Serveur",
+            f"Votre code OTP est : {code}",
+            settings.DEFAULT_FROM_EMAIL,
+            [user.email],
+            fail_silently=False
+        )
+
+        request.session["otp_user"] = user.id
+
+        return redirect("verify_otp")
 
     return render(request, "affirche/register.html")
 
@@ -394,3 +454,127 @@ def commande(request, type_produit, produit_id):
         "produit": produit,
         "custom_fields": custom_fields
     })
+
+
+
+def verify_otp(request):
+
+    user_id = request.session.get("otp_user")
+
+    if not user_id:
+        return redirect("login")
+
+    user = get_object_or_404(User, id=user_id)
+
+    if request.method == "POST":
+
+        code = request.POST.get("otp")
+
+        # sécurité : seulement des chiffres
+        if not code.isdigit():
+            messages.error(request, "Code OTP invalide")
+            return redirect("verify_otp")
+
+        otp = OTP.objects.filter(user=user).last()
+
+        if not otp:
+            messages.error(request, "OTP introuvable")
+            return redirect("verify_otp")
+
+        if not otp.is_valid():
+            messages.error(request, "Code OTP expiré")
+            return redirect("verify_otp")
+
+        if otp.code != code:
+            messages.error(request, "Code OTP incorrect")
+            return redirect("verify_otp")
+
+        user.is_active = True
+        user.save()
+
+        # supprimer session OTP
+        del request.session["otp_user"]
+
+        messages.success(request, "Compte vérifié avec succès")
+
+        return redirect("login")
+
+    return render(request, "affirche/verify_otp.html")
+
+
+def verify_login_otp(request):
+
+    user_id = request.session.get("otp_login_user")
+
+    if not user_id:
+        return redirect("login")
+
+    user = get_object_or_404(User, id=user_id)
+
+    if request.method == "POST":
+
+        code = request.POST.get("otp")
+
+        # sécurité : seulement chiffres
+        if not code.isdigit():
+            messages.error(request, "Code OTP invalide")
+            return redirect("verify_login_otp")
+
+        otp = OTP.objects.filter(user=user).last()
+
+        if not otp:
+            messages.error(request, "OTP introuvable")
+            return redirect("verify_login_otp")
+
+        if not otp.is_valid():
+            messages.error(request, "Code OTP expiré")
+            return redirect("verify_login_otp")
+
+        if otp.code != code:
+            messages.error(request, "Code OTP incorrect")
+            return redirect("verify_login_otp")
+
+        login(request, user)
+
+        del request.session["otp_login_user"]
+
+        messages.success(request, "Connexion sécurisée")
+
+        return redirect("accueil")
+
+    return render(request, "affirche/verify_otp.html")
+
+
+
+def resend_otp(request):
+
+    user_id = request.session.get("otp_user") or request.session.get("otp_login_user")
+
+    if not user_id:
+        return redirect("login")
+
+    user = get_object_or_404(User, id=user_id)
+
+    # SUPPRIMER TOUS LES ANCIENS OTP
+    OTP.objects.filter(user=user).delete()
+
+    # GENERER NOUVEAU OTP
+    code = generate_otp()
+
+    OTP.objects.create(
+        user=user,
+        code=code
+    )
+
+    # ENVOYER EMAIL
+    send_mail(
+        "Nouveau code OTP",
+        f"Votre nouveau code OTP est : {code}",
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+        fail_silently=False
+    )
+
+    messages.success(request, "Un nouveau code OTP a été envoyé")
+
+    return redirect(request.META.get("HTTP_REFERER"))

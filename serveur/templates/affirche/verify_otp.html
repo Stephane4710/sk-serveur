@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vérification OTP</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0b0f17;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.card{
+background:#0f172a;
+padding:40px;
+border-radius:20px;
+text-align:center;
+width:360px;
+box-shadow:0 0 30px rgba(0,0,0,0.6);
+}
+
+h2{
+margin-bottom:10px;
+}
+
+p{
+color:#b0b8c6;
+font-size:14px;
+}
+
+.otp-input{
+margin-top:20px;
+padding:14px;
+width:200px;
+text-align:center;
+font-size:22px;
+letter-spacing:6px;
+border-radius:12px;
+border:none;
+background:#1e293b;
+color:white;
+outline:none;
+}
+
+button{
+margin-top:20px;
+padding:12px 30px;
+border:none;
+border-radius:12px;
+background:linear-gradient(135deg,#4e8cff,#2bd3ff);
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+.resend{
+margin-top:15px;
+font-size:14px;
+}
+
+.resend a{
+color:#4e8cff;
+text-decoration:none;
+cursor:pointer;
+}
+
+.resend a.disabled{
+color:#555;
+pointer-events:none;
+}
+
+.timer{
+margin-top:10px;
+color:#ffcc66;
+font-size:14px;
+}
+
+.alert{
+margin-top:15px;
+padding:10px;
+border-radius:10px;
+font-size:14px;
+}
+
+.error{
+background:rgba(255,60,60,0.12);
+border:1px solid rgba(255,60,60,0.4);
+color:#ffd6d6;
+}
+
+.success{
+background:rgba(40,255,163,0.12);
+border:1px solid rgba(40,255,163,0.4);
+color:#bfffdc;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>🔐 Vérification de sécurité</h2>
+
+<p>Un code OTP a été envoyé sur votre email</p>
+
+<form method="post">
+{% csrf_token %}
+
+<input 
+type="text"
+name="otp"
+id="otp"
+maxlength="6"
+placeholder="------"
+class="otp-input"
+required>
+
+<br>
+
+<button type="submit">Vérifier</button>
+
+</form>
+
+<div class="timer">
+Code expire dans <span id="countdown">10:00</span>
+</div>
+
+<div class="resend">
+<a href="{% url 'resend_otp' %}" id="resendLink" class="disabled">
+Renvoyer OTP
+</a>
+<br>
+<span id="resendTimer">Disponible dans 60s</span>
+</div>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert {{ message.tags }}">
+{{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+</div>
+
+<script>
+
+/* BLOQUE LES LETTRES */
+
+const otpInput = document.getElementById("otp");
+
+otpInput.addEventListener("input", function(){
+this.value = this.value.replace(/[^0-9]/g,'');
+});
+
+
+/* TIMER EXPIRATION OTP */
+
+let time = 600;
+
+function startTimer(){
+
+let minutes;
+let seconds;
+
+const countdown = document.getElementById("countdown");
+
+const timer = setInterval(function(){
+
+minutes = Math.floor(time / 60);
+seconds = time % 60;
+
+seconds = seconds < 10 ? "0"+seconds : seconds;
+
+countdown.innerHTML = minutes + ":" + seconds;
+
+time--;
+
+if(time < 0){
+clearInterval(timer);
+countdown.innerHTML = "Code expiré";
+}
+
+},1000);
+
+}
+
+startTimer();
+
+
+/* TIMER RENVOI OTP */
+
+let resendTime = 60;
+
+const resendLink = document.getElementById("resendLink");
+const resendTimer = document.getElementById("resendTimer");
+
+const resendInterval = setInterval(function(){
+
+resendTime--;
+
+resendTimer.innerHTML = "Disponible dans " + resendTime + "s";
+
+if(resendTime <= 0){
+
+clearInterval(resendInterval);
+
+resendTimer.innerHTML = "";
+resendLink.classList.remove("disabled");
+
+}
+
+},1000);
+
+</script>
+
+</body>
+</html>
