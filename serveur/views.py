@@ -23,6 +23,7 @@ from .models import (
     CommandeFieldValue,
     Service,
     OTP,
+    Notification,
 )
 
 def generate_otp():
@@ -117,14 +118,23 @@ def accueil(request):
     ).order_by("-date")
 
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    notifications = Notification.objects.filter(
+    user=request.user,
+    lu=False
+).order_by("-date")
 
+# marquer les notifications comme lues
+    for n in notifications:
+        n.lu = True
+        n.save()
     return render(request, "affirche/accueil.html", {
         "categories": categories,
         "commandes_attente": commandes_attente,
         "historiques": historiques,
         "wallet": wallet,
+        "notifications": notifications,
         "query": query,
-    })
+})
 
 
 

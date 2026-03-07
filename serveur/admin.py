@@ -14,6 +14,7 @@ from .models import (
     Commande,
     PaymentConfig,
     Service,
+    Notification,
 )
 
 # =========================
@@ -173,14 +174,38 @@ class CustomUserAdmin(UserAdmin):
 # =========================
 def valider_transaction(modeladmin, request, queryset):
     count = 0
+
     for t in queryset:
+
         if t.statut == "attente":
+
             t.statut = "valide"
             t.save()
 
             wallet, _ = Wallet.objects.get_or_create(user=t.user)
             wallet.solde += t.montant
             wallet.save()
+
+            # MESSAGE DANS LE SITE
+            Notification.objects.create(
+                user=t.user,
+                message=f"Votre compte a été crédité de {t.montant} FCFA"
+            )
+
+            # EMAIL UTILISATEUR
+            send_mail(
+                subject="💰 Compte crédité - SK Serveur",
+                message=(
+                    f"Bonjour {t.user.username},\n\n"
+                    f"Votre compte SK Serveur vient d'être crédité.\n\n"
+                    f"Montant ajouté : {t.montant} FCFA\n"
+                    f"Nouveau solde disponible sur votre compte.\n\n"
+                    f"Merci d'utiliser SK Serveur."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[t.user.email],
+                fail_silently=True
+            )
 
             count += 1
 

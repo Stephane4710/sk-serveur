@@ -226,6 +226,13 @@ body{
         </div>
     {% endfor %}
 {% endif %}
+{% if notifications %}
+    {% for n in notifications %}
+        <div class="notification-box">
+            🔔 {{ n.message }}
+        </div>
+    {% endfor %}
+{% endif %}
 
 <!-- USER -->
 <div class="user-box">
@@ -454,12 +461,17 @@ input.addEventListener('input', () => {
 
 <script>
 setTimeout(() => {
-    document.querySelectorAll('.alert').forEach(el => {
+
+    document.querySelectorAll('.alert, .notification-box').forEach(el => {
+
         el.style.transition = "opacity 0.5s ease";
         el.style.opacity = "0";
+
         setTimeout(() => el.remove(), 500);
+
     });
-}, 3000); // ⬅️ 3 SECONDES
+
+}, 60000); // 1 minute
 </script>
 
 
@@ -557,7 +569,21 @@ box-shadow:0 0 0 0 rgba(37,211,102,0);
 
 }
 
+/* NOTIFICATION CREDIT */
+.notification-box{
+    background:linear-gradient(135deg,#4e8cff,#2bd3ff);
+    padding:14px 18px;
+    border-radius:14px;
+    margin-bottom:20px;
+    font-weight:bold;
+    color:white;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+    animation:fadeIn 0.4s ease;
+}
+
 </style>
+
+
 
 
 
