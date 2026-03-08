@@ -214,6 +214,93 @@ body{
         transform:translateY(0);
     }
 }
+
+
+
+.whatsapp-container{
+position:fixed;
+bottom:25px;
+right:25px;
+display:flex;
+flex-direction:column;
+gap:12px;
+z-index:9999;
+}
+
+/* bouton chaîne */
+
+.whatsapp-channel{
+width:55px;
+height:55px;
+background:#128C7E;
+color:white;
+font-size:24px;
+border-radius:50%;
+display:flex;
+justify-content:center;
+align-items:center;
+text-decoration:none;
+box-shadow:0 6px 20px rgba(0,0,0,0.4);
+transition:0.3s;
+}
+
+.whatsapp-channel:hover{
+transform:scale(1.1);
+}
+
+/* bouton chat */
+
+.whatsapp-chat{
+display:flex;
+align-items:center;
+gap:10px;
+background:#25D366;
+padding:10px 15px;
+border-radius:40px;
+text-decoration:none;
+box-shadow:0 6px 20px rgba(0,0,0,0.4);
+animation:pulse 2s infinite;
+}
+
+.whatsapp-chat img{
+width:28px;
+}
+
+.whatsapp-text{
+color:white;
+font-size:14px;
+font-weight:bold;
+}
+
+/* animation */
+
+@keyframes pulse{
+
+0%{
+box-shadow:0 0 0 0 rgba(37,211,102,0.7);
+}
+
+70%{
+box-shadow:0 0 0 15px rgba(37,211,102,0);
+}
+
+100%{
+box-shadow:0 0 0 0 rgba(37,211,102,0);
+}
+
+}
+
+/* NOTIFICATION CREDIT */
+.notification-box{
+    background:linear-gradient(135deg,#4e8cff,#2bd3ff);
+    padding:14px 18px;
+    border-radius:14px;
+    margin-bottom:20px;
+    font-weight:bold;
+    color:white;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+    animation:fadeIn 0.4s ease;
+}
 </style>
 </head>
 
@@ -429,34 +516,7 @@ function showSection(id){
 
 
 
-<script>
-const input = document.querySelector('.search input');
-let timer = null;
 
-input.addEventListener('input', () => {
-    clearTimeout(timer);
-
-    timer = setTimeout(() => {
-        const q = input.value.trim();
-
-        fetch(`?q=${encodeURIComponent(q)}`, {
-            headers: { "X-Requested-With": "XMLHttpRequest" }
-        })
-        .then(res => res.text())
-        .then(html => {
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, 'text/html');
-
-            const newResults = doc.querySelector('[data-results]');
-            const currentResults = document.querySelector('[data-results]');
-
-            if (newResults && currentResults) {
-                currentResults.innerHTML = newResults.innerHTML;
-            }
-        });
-    }, 300); // délai anti-spam (UX PRO)
-});
-</script>
 
 
 <script>
@@ -494,94 +554,68 @@ setTimeout(() => {
 
 </div>
 
-<style>
+<script>
 
-.whatsapp-container{
-position:fixed;
-bottom:25px;
-right:25px;
-display:flex;
-flex-direction:column;
-gap:12px;
-z-index:9999;
+const input = document.querySelector('.search input');
+
+if(input){
+
+let timer = null;
+
+input.addEventListener('input', () => {
+
+clearTimeout(timer);
+
+timer = setTimeout(() => {
+
+const q = input.value.trim();
+
+fetch(`?q=${encodeURIComponent(q)}`, {
+headers: { "X-Requested-With": "XMLHttpRequest" }
+})
+
+.then(res => res.text())
+
+.then(html => {
+
+const parser = new DOMParser();
+const doc = parser.parseFromString(html, 'text/html');
+
+const newResults = doc.querySelector('[data-results]');
+const currentResults = document.querySelector('[data-results]');
+
+if(newResults && currentResults){
+currentResults.innerHTML = newResults.innerHTML;
 }
 
-/* bouton chaîne */
+});
 
-.whatsapp-channel{
-width:55px;
-height:55px;
-background:#128C7E;
-color:white;
-font-size:24px;
-border-radius:50%;
-display:flex;
-justify-content:center;
-align-items:center;
-text-decoration:none;
-box-shadow:0 6px 20px rgba(0,0,0,0.4);
-transition:0.3s;
-}
+},300);
 
-.whatsapp-channel:hover{
-transform:scale(1.1);
-}
-
-/* bouton chat */
-
-.whatsapp-chat{
-display:flex;
-align-items:center;
-gap:10px;
-background:#25D366;
-padding:10px 15px;
-border-radius:40px;
-text-decoration:none;
-box-shadow:0 6px 20px rgba(0,0,0,0.4);
-animation:pulse 2s infinite;
-}
-
-.whatsapp-chat img{
-width:28px;
-}
-
-.whatsapp-text{
-color:white;
-font-size:14px;
-font-weight:bold;
-}
-
-/* animation */
-
-@keyframes pulse{
-
-0%{
-box-shadow:0 0 0 0 rgba(37,211,102,0.7);
-}
-
-70%{
-box-shadow:0 0 0 15px rgba(37,211,102,0);
-}
-
-100%{
-box-shadow:0 0 0 0 rgba(37,211,102,0);
-}
+});
 
 }
 
-/* NOTIFICATION CREDIT */
-.notification-box{
-    background:linear-gradient(135deg,#4e8cff,#2bd3ff);
-    padding:14px 18px;
-    border-radius:14px;
-    margin-bottom:20px;
-    font-weight:bold;
-    color:white;
-    box-shadow:0 6px 20px rgba(0,0,0,0.3);
-    animation:fadeIn 0.4s ease;
+</script>
+
+<script>
+
+document.addEventListener("click", function(event){
+
+const menu = document.getElementById("menuList");
+const button = document.querySelector(".menu-btn");
+
+if(!menu || !button) return;
+
+if(!menu.contains(event.target) && !button.contains(event.target)){
+
+menu.classList.remove("show");
+
 }
 
-</style>
+});
+
+</script>
 
 
 
