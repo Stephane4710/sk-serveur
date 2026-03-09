@@ -3,6 +3,8 @@ from django.contrib.auth.models import User
 from django.contrib.auth.admin import UserAdmin
 from django.core.mail import send_mail
 from django.conf import settings
+import threading
+from django.core.mail import EmailMultiAlternatives
 
 from .models import (
     Licence,
@@ -260,6 +262,93 @@ class CommandeFieldValueAdmin(admin.ModelAdmin):
     list_display = ("commande", "field", "value")
 
 
+
+def envoyer_email_service(user, service_nom):
+
+    subject = "🚀 Nouveau service disponible - SK Serveur"
+
+    text_content = f"""
+Bonjour {user.username},
+
+Un nouveau service est disponible :
+
+{service_nom}
+
+Connectez-vous sur SK Serveur pour le découvrir.
+"""
+
+    html_content = f"""
+    <html>
+    <body style="font-family:Arial;background:#0b0f17;color:white;padding:20px">
+
+        <div style="
+        max-width:600px;
+        margin:auto;
+        background:#111827;
+        padding:30px;
+        border-radius:12px;
+        text-align:center;
+        ">
+
+            <h1 style="color:#4e8cff;">🚀 Nouveau service</h1>
+
+            <p style="font-size:16px;">
+            Bonjour <b>{user.username}</b>
+            </p>
+
+            <p>
+            Un nouveau service vient d'être ajouté sur <b>SK Serveur</b>
+            </p>
+
+            <div style="
+            background:#0b0f17;
+            padding:15px;
+            border-radius:8px;
+            margin:20px 0;
+            font-size:18px;
+            color:#2bd3ff;
+            ">
+
+            {service_nom}
+
+            </div>
+
+            <a href="https://sk-serveur.onrender.com"
+            style="
+            display:inline-block;
+            padding:12px 25px;
+            background:#4e8cff;
+            color:white;
+            text-decoration:none;
+            border-radius:8px;
+            font-weight:bold;
+            ">
+
+            Voir le service
+
+            </a>
+
+            <p style="margin-top:30px;font-size:13px;color:#9ca3af">
+            Merci d'utiliser SK Serveur
+            </p>
+
+        </div>
+
+    </body>
+    </html>
+    """
+
+    email = EmailMultiAlternatives(
+        subject,
+        text_content,
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email]
+    )
+
+    email.attach_alternative(html_content, "text/html")
+    email.send()
+
+
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
 
@@ -284,7 +373,7 @@ class ServiceAdmin(admin.ModelAdmin):
 
         if is_new:
 
-            users = User.objects.exclude(email="")
+            users = User.objects.exclude(email__isnull=True).exclude(email="")
 
             for user in users:
 
@@ -295,18 +384,10 @@ class ServiceAdmin(admin.ModelAdmin):
                 )
 
                 # email utilisateur
-                send_mail(
-                    subject="🚀 Nouveau service sur SK Serveur",
-                    message=(
-                        f"Bonjour {user.username},\n\n"
-                        f"Un nouveau service est maintenant disponible :\n\n"
-                        f"{obj.nom}\n\n"
-                        f"Connectez-vous sur SK Serveur pour le découvrir."
-                    ),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[user.email],
-                    fail_silently=True
-                )
+                threading.Thread(
+                target=envoyer_email_service,
+                args=(user, obj.nom)
+            ).start()
 
 
 
