@@ -8,6 +8,7 @@ from django.core.mail import send_mail
 from django.db.models import Q
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.core.mail import EmailMultiAlternatives
 
 from django.conf import settings
 
@@ -25,10 +26,75 @@ from .models import (
     OTP,
     Notification,
 )
-
 def generate_otp():
     import random
     return str(random.randint(100000, 999999))
+
+def envoyer_email_otp(user, code):
+
+    subject = "🔐 Code de vérification - SK Serveur"
+
+    text_content = f"""
+Bonjour {user.username}
+
+Votre code OTP est : {code}
+
+Ce code expire dans 10 minutes.
+"""
+
+    html_content = f"""
+    <html>
+    <body style="font-family:Arial;background:#0b0f17;color:white;padding:20px">
+
+    <div style="
+    max-width:600px;
+    margin:auto;
+    background:#111827;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    ">
+
+    <h2 style="color:#4e8cff;">🔐 Vérification de sécurité</h2>
+
+    <p>Bonjour <b>{user.username}</b></p>
+
+    <p>Votre code OTP :</p>
+
+    <div style="
+    font-size:32px;
+    letter-spacing:6px;
+    font-weight:bold;
+    background:#0b0f17;
+    padding:15px;
+    border-radius:10px;
+    color:#2bd3ff;
+    margin:20px 0;
+    ">
+
+    {code}
+
+    </div>
+
+    <p style="font-size:14px;color:#9ca3af">
+    Ce code expire dans 10 minutes
+    </p>
+
+    </div>
+
+    </body>
+    </html>
+    """
+
+    email = EmailMultiAlternatives(
+        subject,
+        text_content,
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email]
+    )
+
+    email.attach_alternative(html_content, "text/html")
+    email.send(fail_silently=False)
 # =====================================================
 # PAGE D’ACCUEIL PUBLIQUE (AVANT CONNEXION)
 # =====================================================
@@ -254,13 +320,7 @@ def login_view(request):
                 code=code
             )
 
-            send_mail(
-                "OTP connexion SK Serveur",
-                f"Votre code OTP est : {code}",
-                settings.DEFAULT_FROM_EMAIL,
-                [user.email],
-                fail_silently=False
-            )
+            envoyer_email_otp(user, code)
 
             request.session["otp_login_user"] = user.id
 
@@ -306,13 +366,7 @@ def register_view(request):
             code=code
         )
 
-        send_mail(
-            "Code OTP SK Serveur",
-            f"Votre code OTP est : {code}",
-            settings.DEFAULT_FROM_EMAIL,
-            [user.email],
-            fail_silently=False
-        )
+        envoyer_email_otp(user, code)
 
         request.session["otp_user"] = user.id
 
@@ -577,13 +631,7 @@ def resend_otp(request):
     )
 
     # ENVOYER EMAIL
-    send_mail(
-        "Nouveau code OTP",
-        f"Votre nouveau code OTP est : {code}",
-        settings.DEFAULT_FROM_EMAIL,
-        [user.email],
-        fail_silently=False
-    )
+    envoyer_email_otp(user, code)
 
     messages.success(request, "Un nouveau code OTP a été envoyé")
 
