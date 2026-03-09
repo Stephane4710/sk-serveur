@@ -262,6 +262,7 @@ class CommandeFieldValueAdmin(admin.ModelAdmin):
 
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
+
     list_display = (
         "nom",
         "prix",
@@ -271,9 +272,41 @@ class ServiceAdmin(admin.ModelAdmin):
         "demande_imei",
         "demande_photo",
     )
+
     list_filter = ("category",)
     search_fields = ("nom", "description")
 
+    def save_model(self, request, obj, form, change):
+
+        is_new = not change
+
+        super().save_model(request, obj, form, change)
+
+        if is_new:
+
+            users = User.objects.exclude(email="")
+
+            for user in users:
+
+                # notification site
+                Notification.objects.create(
+                    user=user,
+                    message=f"Nouveau service disponible : {obj.nom}"
+                )
+
+                # email utilisateur
+                send_mail(
+                    subject="🚀 Nouveau service sur SK Serveur",
+                    message=(
+                        f"Bonjour {user.username},\n\n"
+                        f"Un nouveau service est maintenant disponible :\n\n"
+                        f"{obj.nom}\n\n"
+                        f"Connectez-vous sur SK Serveur pour le découvrir."
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[user.email],
+                    fail_silently=True
+                )
 
 
 
