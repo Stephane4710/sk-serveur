@@ -231,6 +231,7 @@
  
 
     </style>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 
@@ -257,6 +258,11 @@
                 <div class="form-group">
                     <span class="icon">🔒</span>
                     <input type="password" name="password" placeholder="Mot de passe" required>
+                </div>
+                <div style="margin-bottom:20px;">
+                    <div class="cf-turnstile"
+                        data-sitekey="{{ TURNSTILE_SITE_KEY }}">
+                    </div>
                 </div>
 
                 <button class="btn" type="submit">Se connecter</button>

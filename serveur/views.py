@@ -324,6 +324,10 @@ def login_view(request):
 
         username = request.POST.get("username")
         password = request.POST.get("password")
+        token = request.POST.get("cf-turnstile-response")
+        if not verifier_turnstile(token):
+            messages.error(request, "Veuillez valider la vérification de sécurité.")
+            return redirect("login")
 
         user = authenticate(request, username=username, password=password)
 
@@ -349,7 +353,13 @@ def login_view(request):
 
         messages.error(request, "Identifiants incorrects")
 
-    return render(request, "affirche/login.html")
+    return render(
+        request,
+        "affirche/login.html",
+        {
+            "TURNSTILE_SITE_KEY": settings.TURNSTILE_SITE_KEY,
+        },
+    )
 
 def register_view(request):
 
