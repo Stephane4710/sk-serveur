@@ -1,3 +1,5 @@
+from urllib import request
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
@@ -343,7 +345,14 @@ def login_view(request):
                 code=code
             )
 
-            envoyer_email_otp(user, code)
+            try:
+                envoyer_email_otp(user, code)
+            except Exception:
+                messages.error(
+                    request,
+                    "Impossible d'envoyer le code de vérification. Vérifiez que votre adresse e-mail est valide ou réessayez plus tard."
+                )
+                return redirect("login")
 
             request.session["otp_login_user"] = user.id
 
@@ -399,7 +408,15 @@ def register_view(request):
             code=code
         )
 
-        envoyer_email_otp(user, code)
+        try:
+            envoyer_email_otp(user, code)
+        except Exception:
+            user.delete()  # supprime le compte créé si l'e-mail n'a pas pu être envoyé
+            messages.error(
+                request,
+                "Impossible d'envoyer le code de vérification. Vérifiez votre adresse e-mail puis réessayez."
+            )
+            return redirect("register")
 
         request.session["otp_user"] = user.id
 
