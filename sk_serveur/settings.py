@@ -147,8 +147,9 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
 # Gmail qui ENVOIE les mails
-EMAIL_HOST_USER = "lesaints969@gmail.com"
-EMAIL_HOST_PASSWORD = "krmmgzfvjfmbjcip"
+
+EMAIL_HOST_USER = "sk1wifis969@gmail.com"
+EMAIL_HOST_PASSWORD = "qqpqartigkgayncr"
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
