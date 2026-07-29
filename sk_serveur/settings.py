@@ -30,7 +30,7 @@ SECRET_KEY = os.environ.get(
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DEBUG", "False") == "True"
+DEBUG = True
 
 
 ALLOWED_HOSTS = [
@@ -166,3 +166,13 @@ ADMIN_EMAIL = "skofficiel969@gmail.com"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+
+
+
+# =========================
+# CLOUDFLARE TURNSTILE
+# =========================
+
+TURNSTILE_SITE_KEY = "0x4AAAAAAD2jOf9dJauw5zaQ"
+TURNSTILE_SECRET_KEY = "0x4AAAAAAD2jOZIL8P0mpBuMnAwvktwbaUU"

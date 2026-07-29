@@ -9,6 +9,8 @@ from django.db.models import Q
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMultiAlternatives
+import requests
+from django.conf import settings
 
 from django.conf import settings
 
@@ -95,6 +97,23 @@ Ce code expire dans 10 minutes.
 
     email.attach_alternative(html_content, "text/html")
     email.send(fail_silently=False)
+    
+
+def verifier_turnstile(token):
+
+        response = requests.post(
+            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+            data={
+                "secret": settings.TURNSTILE_SECRET_KEY,
+                "response": token,
+            },
+            timeout=10,
+        )
+
+        resultat = response.json()
+
+        return resultat.get("success", False)
+            
 # =====================================================
 # PAGE D’ACCUEIL PUBLIQUE (AVANT CONNEXION)
 # =====================================================
@@ -340,6 +359,10 @@ def register_view(request):
         email = request.POST["email"]
         password1 = request.POST["password1"]
         password2 = request.POST["password2"]
+        token = request.POST.get("cf-turnstile-response")
+        if not verifier_turnstile(token):
+            messages.error(request, "Veuillez valider la vérification de sécurité.")
+            return redirect("register")
 
         if password1 != password2:
             messages.error(request, "Les mots de passe ne correspondent pas.")
@@ -372,7 +395,13 @@ def register_view(request):
 
         return redirect("verify_otp")
 
-    return render(request, "affirche/register.html")
+    return render(
+    request,
+    "affirche/register.html",
+    {
+        "TURNSTILE_SITE_KEY": settings.TURNSTILE_SITE_KEY,
+    },
+)
 
 
 # =====================================================
