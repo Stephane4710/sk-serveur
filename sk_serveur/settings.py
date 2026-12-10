@@ -18,11 +18,10 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
 
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = [
-    "sk-serveur.onrender.com",
-    "localhost",
-    "127.0.0.1",
-    "q9wnhc8jbzdx46hkefkbh2eq.143.105.133.158.sslip.io",
+ALLOWED_HOSTS = os.environ.get(
+    "ALLOWED_HOSTS",
+    "sk-serveur.onrender.com,localhost,127.0.0.1,.sslip.io"
+).split(",")
 ]
 
 # Ajouter les domaines supplémentaires depuis Coolify
