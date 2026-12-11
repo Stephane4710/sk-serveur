@@ -19,3 +19,13 @@
     font-weight: 800 !important;
     letter-spacing: 0.4px;
 }
+.login-logo img {
+    width: 180px !important;
+    max-width: 180px !important;
+    height: auto !important;
+    object-fit: contain;
+}
+
+.login-box {
+    width: 360px;
+}
