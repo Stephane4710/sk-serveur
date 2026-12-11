@@ -1,0 +1,21 @@
+.brand-link {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 68px;
+}
+
+.brand-link .brand-image {
+    width: 50px !important;
+    height: 50px !important;
+    max-height: 50px !important;
+    object-fit: contain !important;
+    margin: 0 10px !important;
+    opacity: 1 !important;
+    float: none !important;
+}
+
+.brand-link .brand-text {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px;
+}

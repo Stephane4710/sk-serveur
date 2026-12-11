@@ -1,0 +1,85 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+<style>
+:root{--sk-bg:#07122e;--sk-panel:#101d40;--sk-line:#263d70;--sk-muted:#a9badb;--sk-white:#f5f8ff}
+#content-main{width:100%;max-width:none}.sk-dashboard{color:var(--sk-white);padding:4px 2px 22px}
+.sk-topline{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:8px 0 22px;flex-wrap:wrap}
+.sk-welcome h1{font-size:clamp(23px,2vw,30px);font-weight:800;color:#fff;margin:0 0 5px;letter-spacing:-.5px}
+.sk-welcome h1 span{background:linear-gradient(90deg,#70b8ff,#bd70ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sk-welcome p{margin:0;color:var(--sk-muted);font-size:14px}
+.sk-date{display:flex;gap:18px;align-items:center;padding:11px 15px;border:1px solid #314879;border-radius:12px;background:#101d3d;color:#dce8ff;font-size:13px}
+.sk-date span{display:flex;align-items:center;gap:8px}.sk-date b{color:#fff;font-weight:700}
+.sk-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.sk-card{position:relative;overflow:hidden;min-height:112px;padding:17px 18px;border-radius:14px;border:1px solid #2a65b9;background:linear-gradient(130deg,#0759c9 0%,#10275d 100%);box-shadow:0 8px 22px #02091c55}
+.sk-card:after{content:"";position:absolute;width:115px;height:115px;border-radius:50%;right:-28px;bottom:-57px;background:#ffffff0d;border:1px solid #ffffff12}
+.sk-card:nth-child(2){border-color:#7334d5;background:linear-gradient(130deg,#6414c6,#241653)}
+.sk-card:nth-child(3){border-color:#078c75;background:linear-gradient(130deg,#007b68,#103b4d)}
+.sk-card:nth-child(4){border-color:#c18a17;background:linear-gradient(130deg,#a96b08,#49301d)}
+.sk-card-head{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.sk-icon{width:48px;height:48px;border-radius:11px;display:grid;place-items:center;background:#ffffff1b;font-size:25px;flex:none}
+.sk-card-label{font-size:13px;color:#e1eaff;font-weight:600}.sk-card-value{font-size:clamp(21px,2vw,28px);font-weight:800;line-height:1.25;color:#fff;margin-top:5px;overflow-wrap:anywhere;letter-spacing:-.5px}
+.sk-card-foot{margin:11px 0 0 60px;color:#8ef0b8;font-size:12px;font-weight:600;position:relative;z-index:1}
+.sk-panels{display:grid;grid-template-columns:1.55fr 1fr;gap:15px;margin-bottom:15px}
+.sk-bottom{display:grid;grid-template-columns:1.75fr 1fr;gap:15px}
+.sk-panel{background:linear-gradient(145deg,#142448 0%,#0c1835 78%);border:1px solid var(--sk-line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 10px 28px #02091c45}
+.sk-panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px;color:#fff;font-size:16px;font-weight:750}
+.sk-panel-title span{display:flex;align-items:center;gap:9px}.sk-panel-title i{font-style:normal;font-size:20px;color:#8d7cff}
+.sk-chart{height:210px;display:flex;align-items:stretch;gap:12px;padding:12px 8px 0;border:1px solid #263d70;border-radius:12px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 49px,#ffffff0c 50px);position:relative;overflow:hidden}
+.sk-bar-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0;height:100%;position:relative;z-index:1}
+.sk-bar-count,.sk-bar-label{font-size:11px;color:#c5d5f2;white-space:nowrap}.sk-bar{width:min(62%,38px);min-height:5px;border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,#55c7ff 0%,#287df4 48%,#793ce2 100%);box-shadow:0 0 18px #287df455;transition:filter .2s,transform .2s}.sk-bar-item:hover .sk-bar{filter:brightness(1.25);transform:scaleX(1.08)}
+.sk-distribution{min-height:210px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
+.sk-donut{width:164px;height:164px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from -90deg,#35b8ff 0 {{ dashboard_stats.licence_percent }}%,#a66bff {{ dashboard_stats.licence_percent }}% 100%);position:relative;box-shadow:0 0 28px #357bff24}
+.sk-donut:before{content:"";position:absolute;inset:19px;border-radius:50%;background:linear-gradient(145deg,#14264e,#0c1835);border:1px solid #304875}
+.sk-donut-inner{position:relative;text-align:center;color:#dbe7ff;font-size:12px;line-height:1.5}.sk-donut-inner strong{display:block;color:#fff;font-size:22px}
+.sk-legend{display:grid;gap:15px;color:#dce7fa;font-size:13px}.sk-legend div{padding:9px 11px;border:1px solid #293f6b;border-radius:9px;background:#ffffff06}.sk-legend div{display:flex;align-items:center;gap:9px}.sk-dot{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.sk-table-wrap{overflow-x:auto}.sk-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:560px}
+.sk-table th{padding:11px 10px;background:#1a315e;color:#dce8ff;text-align:left;font-weight:700;white-space:nowrap}
+.sk-table th:first-child{border-radius:8px 0 0 8px}.sk-table th:last-child{border-radius:0 8px 8px 0}
+.sk-table td{padding:12px 10px;border-bottom:1px solid #24385e;color:#d6e1f5;white-space:nowrap}
+.sk-table tr:last-child td{border-bottom:0}.sk-user{display:flex;align-items:center;gap:8px}.sk-user-icon{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#263b68;color:#d8e6ff}
+.sk-status{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;background:#0d624d;color:#83f1c3}
+.sk-status.pending{background:#72500b;color:#ffe08b}.sk-status.rejected{background:#702b3a;color:#ffb3c1}
+.sk-more{display:inline-flex;align-items:center;gap:6px;color:#9bcaff!important;font-size:12px;font-weight:700;text-decoration:none;margin-top:13px}
+.sk-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sk-action{min-height:88px;padding:13px 8px;border-radius:12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#fff!important;text-decoration:none!important;font-weight:650;font-size:12px;border:1px solid #2873d1;background:linear-gradient(145deg,#075ecb,#12316b);transition:transform .15s,filter .15s}
+.sk-action:hover{transform:translateY(-2px);filter:brightness(1.15)}.sk-action b{font-size:25px;font-weight:400}
+.sk-action:nth-child(2){border-color:#753ce0;background:linear-gradient(145deg,#6415c5,#29145d)}.sk-action:nth-child(3){border-color:#a02fd2;background:linear-gradient(145deg,#8a1fc4,#42165f)}.sk-action:nth-child(4){border-color:#3d65ad;background:linear-gradient(145deg,#263f82,#17254c)}
+.sk-revenue{margin:15px 0 0;color:#afc0de;font-size:12px}.sk-revenue strong{color:#fff;font-size:15px}
+@media(max-width:1050px){.sk-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-panels,.sk-bottom{grid-template-columns:1fr}}
+@media(max-width:560px){.sk-cards{grid-template-columns:1fr}.sk-date{width:100%;justify-content:space-between}.sk-panel{padding:13px}.sk-card{min-height:100px}}
+</style>
+<div class="sk-dashboard">
+ <div class="sk-topline">
+  <div class="sk-welcome"><h1>Bienvenue sur <span>SK Serveur</span> 👋</h1><p>Plateforme de gestion des services, licences, IMEI et transactions.</p></div>
+  <div class="sk-date"><span>▦ <b>{{ dashboard_stats.today_label }}</b></span><span>◷ <b>{{ dashboard_stats.time_label }}</b></span></div>
+ </div>
+ <div class="sk-cards">
+  <section class="sk-card"><div class="sk-card-head"><div class="sk-icon">♙</div><div><div class="sk-card-label">Utilisateurs</div><div class="sk-card-value">{{ dashboard_stats.users }}</div></div></div><div class="sk-card-foot">Comptes enregistrés</div></section>
+  <section class="sk-card"><div class="sk-card-head"><div class="sk-icon">🛒</div><div><div class="sk-card-label">Commandes</div><div class="sk-card-value">{{ dashboard_stats.orders }}</div></div></div><div class="sk-card-foot">Toutes les commandes</div></section>
+  <section class="sk-card"><div class="sk-card-head"><div class="sk-icon">⇄</div><div><div class="sk-card-label">Transactions</div><div class="sk-card-value">{{ dashboard_stats.transactions }}</div></div></div><div class="sk-card-foot">Toutes les transactions</div></section>
+  <section class="sk-card"><div class="sk-card-head"><div class="sk-icon">▣</div><div><div class="sk-card-label">Solde total (Wallets)</div><div class="sk-card-value">{{ dashboard_stats.wallet_total }} FCFA</div></div></div><div class="sk-card-foot">Soldes cumulés des portefeuilles</div></section>
+ </div>
+ <div class="sk-panels">
+  <section class="sk-panel"><h2 class="sk-panel-title"><span><i>⌁</i> Évolution des transactions <small>(7 derniers jours)</small></span></h2>
+   <div class="sk-chart">{% for day in dashboard_stats.chart_days %}<div class="sk-bar-item"><span class="sk-bar-count">{{ day.count }}</span><div class="sk-bar" style="height:{{ day.height }}%"></div><span class="sk-bar-label">{{ day.label }}</span></div>{% endfor %}</div>
+  </section>
+  <section class="sk-panel"><h2 class="sk-panel-title"><span><i>▱</i> Répartition des commandes</span></h2>
+   <div class="sk-distribution"><div class="sk-donut"><div class="sk-donut-inner"><strong>{{ dashboard_stats.orders }}</strong>Commandes</div></div>
+    <div class="sk-legend"><div><span class="sk-dot" style="background:#147df5"></span>Licences ({{ dashboard_stats.licence_percent }}%)</div><div><span class="sk-dot" style="background:#9b35e8"></span>Services ({{ dashboard_stats.service_percent }}%)</div></div>
+   </div>
+  </section>
+ </div>
+ <div class="sk-bottom">
+  <section class="sk-panel"><h2 class="sk-panel-title"><span><i>▤</i> Dernières transactions</span><a class="sk-more" href="{% url 'admin:serveur_transaction_changelist' %}">Voir toutes les transactions →</a></h2>
+   <div class="sk-table-wrap"><table class="sk-table"><thead><tr><th>#</th><th>Utilisateur</th><th>Méthode</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead><tbody>
+   {% for t in dashboard_stats.recent_transactions %}<tr><td>{{ t.reference|default:"—" }}</td><td><span class="sk-user"><span class="sk-user-icon">♙</span>{{ t.user.username }}</span></td><td>{{ t.get_methode_display }}</td><td><strong>{{ t.montant }} FCFA</strong></td><td>{% if t.statut == "valide" %}<span class="sk-status">✓ Réussie</span>{% elif t.statut == "refuse" %}<span class="sk-status rejected">× Refusée</span>{% else %}<span class="sk-status pending">◷ En attente</span>{% endif %}</td><td>{{ t.date|date:"d/m/Y, H:i" }}</td></tr>
+   {% empty %}<tr><td colspan="6">Aucune transaction enregistrée pour le moment.</td></tr>{% endfor %}
+   </tbody></table></div>
+  </section>
+  <section class="sk-panel"><h2 class="sk-panel-title"><span><i>ϟ</i> Actions rapides</span></h2>
+   <div class="sk-actions"><a class="sk-action" href="{% url 'admin:auth_user_add' %}"><b>♙+</b>Nouvel utilisateur</a><a class="sk-action" href="{% url 'admin:serveur_commande_add' %}"><b>🛒</b>Nouvelle commande</a><a class="sk-action" href="{% url 'admin:serveur_licence_add' %}"><b>◇</b>Ajouter une licence</a><a class="sk-action" href="{% url 'admin:serveur_paymentconfig_changelist' %}"><b>⚙</b>Config. paiement</a></div>
+   <p class="sk-revenue">Commandes réussies : <strong>{{ dashboard_stats.revenue }} FCFA</strong></p>
+  </section>
+ </div>
+</div>
+{% endblock %}

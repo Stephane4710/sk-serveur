@@ -100,6 +100,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "serveur.context_processors.dashboard_stats",
             ],
         },
     },
@@ -156,7 +157,9 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
 STATICFILES_STORAGE = (
     "whitenoise.storage.CompressedManifestStaticFilesStorage"
 )
@@ -195,3 +198,84 @@ ADMIN_EMAIL = os.environ.get(
 
 TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "")
 TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "")
+
+# =====================================================
+# INTERFACE ADMINISTRATION SK SERVEUR - JAZZMIN
+# =====================================================
+
+JAZZMIN_SETTINGS = {
+    "site_title": "SK SERVEUR",
+    "site_header": "SK SERVEUR",
+    "site_brand": "SK SERVEUR",
+    "site_logo": "admin/img/sk-logo.png",
+    "custom_css": "admin/css/sk-admin.css",
+    "welcome_sign": "Bienvenue dans votre espace d'administration",
+    "copyright": "SK SERVEUR",
+
+    "search_model": [
+        "auth.User",
+        "serveur.Transaction",
+        "serveur.Commande",
+    ],
+
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "show_ui_builder": False,
+    "related_modal_active": True,
+
+    "order_with_respect_to": [
+        "auth",
+        "serveur",
+    ],
+
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "serveur.category": "fas fa-layer-group",
+        "serveur.licence": "fas fa-key",
+        "serveur.serviceimei": "fas fa-mobile-alt",
+        "serveur.service": "fas fa-tools",
+        "serveur.wallet": "fas fa-wallet",
+        "serveur.transaction": "fas fa-exchange-alt",
+        "serveur.commande": "fas fa-shopping-cart",
+        "serveur.historique": "fas fa-history",
+        "serveur.paymentconfig": "fas fa-credit-card",
+        "serveur.notification": "fas fa-bell",
+        "serveur.customfield": "fas fa-list",
+        "serveur.commandefieldvalue": "fas fa-file-alt",
+    },
+
+    "default_icon_parents": "fas fa-folder",
+    "default_icon_children": "fas fa-circle",
+
+    "topmenu_links": [
+        {"name": "Site web", "url": "/", "new_window": True},
+        {"name": "Administration", "url": "/admin/", "permissions": ["auth.view_user"]},
+    ],
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "darkly",
+    "dark_mode_theme": "darkly",
+
+    "navbar": "navbar-dark",
+    "navbar_fixed": True,
+
+    "sidebar": "sidebar-dark-primary",
+    "sidebar_fixed": True,
+    "sidebar_nav_flat_style": True,
+    "sidebar_nav_legacy_style": False,
+    "sidebar_nav_compact_style": True,
+
+    "brand_colour": "navbar-primary",
+    "accent": "accent-info",
+
+    "button_classes": {
+        "primary": "btn-primary",
+        "secondary": "btn-secondary",
+        "success": "btn-success",
+        "danger": "btn-danger",
+        "warning": "btn-warning",
+        "info": "btn-info",
+    },
+}
