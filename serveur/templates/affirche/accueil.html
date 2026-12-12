@@ -681,6 +681,85 @@ html, body {
     }
 }
 
+
+
+/* CORRECTION RECHERCHE MOBILE */
+.search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    gap: 8px;
+    flex-wrap: initial;
+}
+
+.search input {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+}
+
+.search button {
+    width: auto;
+    height: 46px;
+    padding: 0 14px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .search input,
+    .search button {
+        width: auto;
+    }
+}
+
+/* FINITION DES CATEGORIES ET WHATSAPP */
+
+.section h2 {
+    margin-top: 14px;
+    margin-bottom: 12px;
+}
+
+.section {
+    padding-bottom: 75px;
+}
+
+.whatsapp-container {
+    right: 8px;
+    bottom: 8px;
+    gap: 5px;
+}
+
+.whatsapp-channel {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+}
+
+.whatsapp-chat {
+    padding: 7px 9px;
+}
+
+.whatsapp-chat img {
+    width: 20px;
+}
+
+.whatsapp-text {
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+    .section h2 {
+        margin-top: 12px;
+        margin-bottom: 10px;
+    }
+
+    .whatsapp-container {
+        right: 8px;
+        bottom: 8px;
+    }
+}
+
 </style>
 </head>
 
