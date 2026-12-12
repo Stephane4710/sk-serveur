@@ -493,6 +493,194 @@ html, body {
     }
 }
 
+/* =================================
+   NOUVEAU DESIGN SK SERVEUR
+================================= */
+
+/* GRILLE DES PRODUITS */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+/* CARTES */
+.card {
+    background: #202127;
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 18px;
+    padding: 12px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    background: #292b34;
+}
+
+/* IMAGES */
+.card img {
+    width: 100%;
+    height: 145px;
+    object-fit: contain;
+    background: #343640;
+    border-radius: 14px;
+    padding: 8px;
+    margin-bottom: 10px;
+}
+
+/* NOM DES ARTICLES */
+.card h3 {
+    font-size: 16px;
+    line-height: 1.35;
+    margin: 5px 0 8px;
+    color: #ffffff;
+}
+
+/* PRIX */
+.price {
+    color: #5795ff;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 5px 0;
+}
+
+/* DESCRIPTION */
+.small {
+    color: #aeb3c0;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* BOUTON COMMANDER */
+.btn-fonds {
+    margin-top: auto;
+    padding: 11px 6px;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: center;
+    background: #397ff0;
+    color: white;
+}
+
+/* TITRES DES CATÉGORIES */
+.section h2 {
+    font-size: 22px;
+    margin: 25px 0 16px;
+    padding-left: 5px;
+    color: #5795ff;
+}
+
+/* RECHERCHE */
+.search {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.search input {
+    min-width: 0;
+}
+
+.search button {
+    white-space: nowrap;
+    padding: 12px 15px;
+    border-radius: 10px;
+}
+
+/* WHATSAPP */
+.whatsapp-container {
+    right: 10px;
+    bottom: 12px;
+    gap: 7px;
+}
+
+.whatsapp-channel {
+    width: 42px;
+    height: 42px;
+}
+
+.whatsapp-chat {
+    padding: 8px 10px;
+    gap: 7px;
+}
+
+.whatsapp-chat img {
+    width: 22px;
+}
+
+/* TABLETTES */
+@media (max-width: 900px) {
+    .cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+/* TÉLÉPHONES */
+@media (max-width: 600px) {
+    .container {
+        width: 96%;
+    }
+
+    .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .card {
+        padding: 9px;
+        border-radius: 14px;
+    }
+
+    .card img {
+        height: 110px;
+        border-radius: 11px;
+        padding: 5px;
+    }
+
+    .card h3 {
+        font-size: 14px;
+        line-height: 1.3;
+    }
+
+    .price {
+        font-size: 16px;
+    }
+
+    .small {
+        font-size: 11px;
+    }
+
+    .btn-fonds {
+        font-size: 12px;
+        padding: 10px 4px;
+    }
+
+    .section h2 {
+        font-size: 19px;
+        margin: 20px 0 12px;
+    }
+
+    .user-box {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .top {
+        margin: 18px 0;
+    }
+
+    .whatsapp-text {
+        font-size: 10px;
+    }
+}
+
 </style>
 </head>
 
