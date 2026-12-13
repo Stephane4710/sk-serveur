@@ -8,132 +8,307 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-body{
-    background:#0b0f17;
-    color:#fff;
-    font-family:Arial,sans-serif;
-    margin:0;
-}
-.container{width:90%;margin:auto;}
 
-.header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin:30px 0;
-    gap:20px;
-}
-.header-actions{display:flex;gap:10px;}
-
-.btn{
-    padding:10px 16px;
-    border-radius:10px;
-    text-decoration:none;
-    font-weight:bold;
-}
-.login{background:#4e8cff;color:#fff;}
-.register{background:#22c55e;color:#000;}
-
-.search{
-    display:flex;
-    gap:10px;
-    margin-bottom:30px;
-}
-.search input{
-    flex:1;
-    padding:12px;
-    border-radius:12px;
-    border:none;
-    background:#0f172a;
-    color:#fff;
-}
-.search button{
-    padding:12px 20px;
-    border:none;
-    border-radius:12px;
-    background:#4e8cff;
-    color:#fff;
-    font-weight:bold;
+* {
+    box-sizing: border-box;
 }
 
-.cards{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:20px;
-}
-.card{
-    background:rgba(255,255,255,0.06);
-    padding:16px;
-    border-radius:16px;
-}
-.card img{
-    width:100%;
-    height:180px;
-    object-fit:contain;
-    background:#0f172a;
-    border-radius:12px;
-    margin-bottom:10px;
-}
-.price{color:#4e8cff;font-weight:bold;}
-.commander{
-    display:block;
-    margin-top:10px;
-    text-align:center;
-    background:#facc15;
-    color:#000;
-    padding:10px;
-    border-radius:10px;
-    text-decoration:none;
-    font-weight:bold;
+body {
+    margin: 0;
+    background: #0b0d14;
+    color: #f5f6fa;
+    font-family: Arial, sans-serif;
 }
 
-.whatsapp-float{
-    position:fixed;
-    bottom:20px;
-    right:20px;
-    background:#25D366;
-    color:#fff;
-    padding:14px 18px;
-    border-radius:50px;
-    font-weight:bold;
-    cursor:pointer;
-    box-shadow:0 10px 20px rgba(0,0,0,.4);
+.container {
+    width: 94%;
+    max-width: 1400px;
+    margin: auto;
 }
 
-.whatsapp-modal{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.6);
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 0;
+    margin-bottom: 20px;
 }
-.whatsapp-box{
-    background:#0f172a;
-    width:90%;
-    max-width:320px;
-    margin:120px auto;
-    padding:20px;
-    border-radius:16px;
-    text-align:center;
-}
-.whatsapp-box a{
-    display:block;
-    margin:10px 0;
-    padding:12px;
-    border-radius:12px;
-    background:#25D366;
-    color:#fff;
-    text-decoration:none;
-    font-weight:bold;
-}
-.close{margin-top:10px;color:#aaa;cursor:pointer;}
 
-@media(max-width:768px){
-    .header{flex-direction:column;text-align:center;}
-    .header-actions{flex-direction:column;width:100%;}
-    .btn{width:100%;}
-    .search{flex-direction:column;}
-    .cards{grid-template-columns:1fr;}
+.header h1 {
+    margin: 0;
+    font-size: 32px;
+    white-space: nowrap;
 }
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 11px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    text-align: center;
+}
+
+.login {
+    background: #397ff0;
+    color: white;
+}
+
+.register {
+    background: #20c66a;
+    color: #07140c;
+}
+
+/* SEARCH */
+.search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    margin: 20px 0 30px;
+}
+
+.search input {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #242b3c;
+    border-radius: 12px;
+    background: #151d30;
+    color: white;
+    font-size: 15px;
+}
+
+.search button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    background: #397ff0;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* CATEGORIES */
+.category-title {
+    color: #5795ff;
+    font-size: 23px;
+    margin: 30px 0 16px;
+}
+
+/* PRODUCT GRID */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* PRODUCT CARD */
+.card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border: 1px solid #272b38;
+    border-radius: 16px;
+    background: #1b1e29;
+    transition: background .2s ease;
+}
+
+.card:hover {
+    background: #252a38;
+}
+
+.card img {
+    display: block;
+    width: 100%;
+    height: 145px;
+    padding: 8px;
+    object-fit: contain;
+    background: #303441;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.card h3 {
+    font-size: 16px;
+    line-height: 1.35;
+    margin: 5px 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.card p {
+    color: #aeb6c5;
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 5px 0 12px;
+}
+
+.price {
+    color: #5795ff;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.commander {
+    display: block;
+    margin-top: auto;
+    padding: 11px 6px;
+    border-radius: 10px;
+    text-align: center;
+    text-decoration: none;
+    background: #397ff0;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* WHATSAPP */
+.whatsapp-float {
+    position: fixed;
+    right: 15px;
+    bottom: 15px;
+    z-index: 100;
+    padding: 11px 15px;
+    border-radius: 30px;
+    background: #20c66a;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 18px #0008;
+}
+
+.whatsapp-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0,0,0,.7);
+}
+
+.whatsapp-box {
+    width: 90%;
+    max-width: 320px;
+    margin: 120px auto;
+    padding: 20px;
+    border-radius: 16px;
+    background: #151d30;
+    text-align: center;
+}
+
+.whatsapp-box a {
+    display: block;
+    margin: 10px 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: #20c66a;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.close {
+    margin-top: 15px;
+    color: #aaa;
+    cursor: pointer;
+}
+
+/* TABLET */
+@media (max-width: 1000px) {
+    .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 16px;
+    }
+
+    .header h1 {
+        font-size: 30px;
+    }
+
+    .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 12px 5px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .card {
+        padding: 9px;
+        border-radius: 13px;
+    }
+
+    .card img {
+        height: 110px;
+        padding: 5px;
+    }
+
+    .card h3 {
+        font-size: 14px;
+    }
+
+    .card p {
+        font-size: 11px;
+    }
+
+    .price {
+        font-size: 16px;
+    }
+
+    .commander {
+        font-size: 12px;
+        padding: 10px 4px;
+    }
+
+    .category-title {
+        font-size: 19px;
+        margin: 22px 0 12px;
+    }
+
+    .search {
+        gap: 7px;
+    }
+
+    .search input {
+        font-size: 13px;
+        padding: 12px 9px;
+    }
+
+    .search button {
+        padding: 10px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .whatsapp-float {
+        right: 10px;
+        bottom: 10px;
+        padding: 9px 12px;
+    }
+}
+
 </style>
 </head>
 
@@ -155,7 +330,7 @@ body{
 </form>
 
 {% for cat in categories %}
-    <h2 style="margin-top:40px;color:#4e8cff;">{{ cat.nom }}</h2>
+    <h2 class="category-title">{{ cat.nom }}</h2>
 
     <div class="cards">
 
