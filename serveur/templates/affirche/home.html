@@ -98,7 +98,7 @@ body {
 .category-title {
     color: #5795ff;
     font-size: 23px;
-    margin: 30px 0 16px;
+    margin: 24px 0 12px;
 }
 
 /* PRODUCT GRID */
@@ -127,7 +127,7 @@ body {
 .card img {
     display: block;
     width: 100%;
-    height: 145px;
+    height: 125px;
     padding: 8px;
     object-fit: contain;
     background: #303441;
@@ -170,21 +170,26 @@ body {
 }
 
 /* WHATSAPP */
+/* WHATSAPP */
 .whatsapp-float {
     position: fixed;
     right: 15px;
     bottom: 15px;
     z-index: 100;
-    padding: 11px 15px;
-    border-radius: 30px;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
     background: #20c66a;
     color: white;
-    font-size: 13px;
+    font-size: 23px;
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 5px 18px #0008;
 }
-
 .whatsapp-modal {
     display: none;
     position: fixed;
@@ -261,7 +266,7 @@ body {
     }
 
     .card img {
-        height: 110px;
+        height: 95px;
         padding: 5px;
     }
 
@@ -284,7 +289,7 @@ body {
 
     .category-title {
         font-size: 19px;
-        margin: 22px 0 12px;
+        margin: 18px 0 10px;
     }
 
     .search {
@@ -302,10 +307,13 @@ body {
         white-space: nowrap;
     }
 
-    .whatsapp-float {
+     .whatsapp-float {
         right: 10px;
         bottom: 10px;
-        padding: 9px 12px;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        font-size: 21px;
     }
 }
 
@@ -373,7 +381,7 @@ body {
 
 </div>
 
-<div class="whatsapp-float" onclick="openWhatsApp()">💬 WhatsApp</div>
+<div class="whatsapp-float" onclick="openWhatsApp()" title="Contacter SK Serveur" aria-label="Contacter SK Serveur">💬</div>
 
 <div class="whatsapp-modal" id="whatsappModal">
     <div class="whatsapp-box">
