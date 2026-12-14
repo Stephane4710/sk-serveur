@@ -120,6 +120,7 @@ class Commande(models.Model):
     type_commande = models.CharField(max_length=20, choices=TYPE_CHOIX)
     nom_produit = models.CharField(max_length=200)
     prix = models.PositiveIntegerField()
+    quantite = models.PositiveIntegerField(default=1)
 
     email = models.EmailField()
     username_service = models.CharField(max_length=150)
@@ -285,6 +286,10 @@ class CommandeFieldValue(models.Model):
 class Service(models.Model):
     nom = models.CharField(max_length=200)
     prix = models.PositiveIntegerField()
+    prix_variable = models.BooleanField(
+        default=False,
+        verbose_name="Service à quantité variable"
+    )
     category = models.ForeignKey(
     Category,
     on_delete=models.CASCADE,

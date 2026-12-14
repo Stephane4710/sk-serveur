@@ -355,6 +355,7 @@ class ServiceAdmin(admin.ModelAdmin):
     list_display = (
         "nom",
         "prix",
+        "prix_variable",
         "category",
         "demande_email",
         "demande_username",

@@ -492,16 +492,25 @@ def commande(request, type_produit, produit_id):
         custom_text = ""
 
         # 🔥 MULTIPLICATION SI CHAMP NUMBER
-        for field in custom_fields:
-            value = request.POST.get(f"custom_{field.id}")
+        est_variable = (
+            type_produit == "service_general"
+            and produit.prix_variable
+        )
 
-            if field.type == "number" and value:
-                try:
-                    quantite = int(value)
-                    total_prix = produit.prix * quantite
-                except ValueError:
-                    messages.error(request, "Valeur numérique invalide.")
-                    return redirect(request.path)
+        quantite = 1
+
+        if est_variable:
+            valeur = request.POST.get("quantite", "").strip()
+
+            try:
+                quantite = int(valeur)
+                if quantite < 1 or quantite > 1000000:
+                    raise ValueError
+            except (ValueError, TypeError):
+                messages.error(request, "Quantité invalide.")
+                return redirect(request.path)
+
+        total_prix = produit.prix * quantite
 
         # 🔴 Vérification solde
         if wallet.solde < total_prix:
@@ -520,6 +529,7 @@ def commande(request, type_produit, produit_id):
             type_commande=type_produit,
             nom_produit=produit.nom,
             prix=total_prix,
+            quantite=quantite,
             email=request.POST.get("email", ""),
             username_service=request.POST.get("username_service", ""),
             imei=request.POST.get("imei", ""),
@@ -571,9 +581,13 @@ def commande(request, type_produit, produit_id):
     # GET
     # =========================
     return render(request, "affirche/commande.html", {
-        "produit": produit,
-        "custom_fields": custom_fields
-    })
+    "produit": produit,
+    "custom_fields": custom_fields,
+    "prix_variable": (
+        type_produit == "service_general"
+        and produit.prix_variable
+    )
+   })
 
 
 
